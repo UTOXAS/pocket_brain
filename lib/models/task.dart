@@ -19,6 +19,9 @@ class Task {
   @enumerated
   late SyncStatus syncStatus;
 
+  // ADDED: soft-delete flag
+  bool isDeleted = false;
+
   Task();
 
   Task.create({
@@ -29,5 +32,6 @@ class Task {
     required this.createdAt,
     required this.updatedAt,
     this.syncStatus = SyncStatus.pending,
+    this.isDeleted = false,
   });
 }

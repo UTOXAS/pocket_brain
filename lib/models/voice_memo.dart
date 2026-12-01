@@ -19,6 +19,10 @@ class VoiceMemo {
   @enumerated
   late SyncStatus syncStatus;
 
+  // ADDED: soft-delete + optional remote audio URL
+  bool isDeleted = false;
+  String? audioUrl;
+
   VoiceMemo();
 
   VoiceMemo.create({
@@ -29,5 +33,7 @@ class VoiceMemo {
     required this.createdAt,
     required this.updatedAt,
     this.syncStatus = SyncStatus.pending,
+    this.isDeleted = false,
+    this.audioUrl,
   });
 }

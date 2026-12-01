@@ -14,13 +14,14 @@ class SyncBadge extends ConsumerWidget {
           return IconButton(
             icon: const Icon(Icons.cloud_done_outlined),
             tooltip: 'All synced',
-            // MODIFIED: await sync + invalidate so UI updates immediately
             onPressed: () async {
-              await ref.read(syncServiceProvider).syncNow();
-              ref.invalidate(pendingCountProvider);
-              ref.invalidate(notesProvider);
-              ref.invalidate(tasksProvider);
-              ref.invalidate(memosProvider);
+              try {
+                await ref.read(syncServiceProvider).syncNow();
+                ref.invalidate(pendingCountProvider);
+                ref.invalidate(notesProvider);
+                ref.invalidate(tasksProvider);
+                ref.invalidate(memosProvider);
+              } catch (_) {}
             },
           );
         }
@@ -29,13 +30,14 @@ class SyncBadge extends ConsumerWidget {
           child: IconButton(
             icon: const Icon(Icons.cloud_upload_outlined),
             tooltip: '$count pending',
-            // MODIFIED: await sync + invalidate so UI updates immediately
             onPressed: () async {
-              await ref.read(syncServiceProvider).syncNow();
-              ref.invalidate(pendingCountProvider);
-              ref.invalidate(notesProvider);
-              ref.invalidate(tasksProvider);
-              ref.invalidate(memosProvider);
+              try {
+                await ref.read(syncServiceProvider).syncNow();
+                ref.invalidate(pendingCountProvider);
+                ref.invalidate(notesProvider);
+                ref.invalidate(tasksProvider);
+                ref.invalidate(memosProvider);
+              } catch (_) {}
             },
           ),
         );

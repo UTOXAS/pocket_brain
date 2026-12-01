@@ -19,10 +19,14 @@ class DatabaseService {
     return _isar!;
   }
 
-  // Notes
+  // Notes – only non-deleted
   Future<List<Note>> getAllNotes() async {
     final isar = await instance;
-    return isar.notes.where().sortByUpdatedAtDesc().findAll();
+    return isar.notes
+        .filter()
+        .isDeletedEqualTo(false)
+        .sortByUpdatedAtDesc()
+        .findAll();
   }
 
   Future<void> putNote(Note note) async {
@@ -30,18 +34,28 @@ class DatabaseService {
     await isar.writeTxn(() => isar.notes.put(note));
   }
 
+  // MODIFIED: soft-delete
   Future<void> deleteNote(String uuid) async {
     final isar = await instance;
     await isar.writeTxn(() async {
       final note = await isar.notes.filter().uuidEqualTo(uuid).findFirst();
-      if (note != null) await isar.notes.delete(note.id);
+      if (note != null) {
+        note.isDeleted = true;
+        note.updatedAt = DateTime.now();
+        note.syncStatus = SyncStatus.pending;
+        await isar.notes.put(note);
+      }
     });
   }
 
   // Tasks
   Future<List<Task>> getAllTasks() async {
     final isar = await instance;
-    return isar.tasks.where().sortByUpdatedAtDesc().findAll();
+    return isar.tasks
+        .filter()
+        .isDeletedEqualTo(false)
+        .sortByUpdatedAtDesc()
+        .findAll();
   }
 
   Future<void> putTask(Task task) async {
@@ -49,18 +63,28 @@ class DatabaseService {
     await isar.writeTxn(() => isar.tasks.put(task));
   }
 
+  // MODIFIED: soft-delete
   Future<void> deleteTask(String uuid) async {
     final isar = await instance;
     await isar.writeTxn(() async {
       final task = await isar.tasks.filter().uuidEqualTo(uuid).findFirst();
-      if (task != null) await isar.tasks.delete(task.id);
+      if (task != null) {
+        task.isDeleted = true;
+        task.updatedAt = DateTime.now();
+        task.syncStatus = SyncStatus.pending;
+        await isar.tasks.put(task);
+      }
     });
   }
 
   // Voice Memos
   Future<List<VoiceMemo>> getAllMemos() async {
     final isar = await instance;
-    return isar.voiceMemos.where().sortByUpdatedAtDesc().findAll();
+    return isar.voiceMemos
+        .filter()
+        .isDeletedEqualTo(false)
+        .sortByUpdatedAtDesc()
+        .findAll();
   }
 
   Future<void> putMemo(VoiceMemo memo) async {
@@ -68,11 +92,17 @@ class DatabaseService {
     await isar.writeTxn(() => isar.voiceMemos.put(memo));
   }
 
+  // MODIFIED: soft-delete
   Future<void> deleteMemo(String uuid) async {
     final isar = await instance;
     await isar.writeTxn(() async {
       final memo = await isar.voiceMemos.filter().uuidEqualTo(uuid).findFirst();
-      if (memo != null) await isar.voiceMemos.delete(memo.id);
+      if (memo != null) {
+        memo.isDeleted = true;
+        memo.updatedAt = DateTime.now();
+        memo.syncStatus = SyncStatus.pending;
+        await isar.voiceMemos.put(memo);
+      }
     });
   }
 

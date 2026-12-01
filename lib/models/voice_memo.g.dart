@@ -17,39 +17,49 @@ const VoiceMemoSchema = CollectionSchema(
   name: r'VoiceMemo',
   id: 2075926802075784148,
   properties: {
-    r'createdAt': PropertySchema(
+    r'audioUrl': PropertySchema(
       id: 0,
+      name: r'audioUrl',
+      type: IsarType.string,
+    ),
+    r'createdAt': PropertySchema(
+      id: 1,
       name: r'createdAt',
       type: IsarType.dateTime,
     ),
     r'durationMs': PropertySchema(
-      id: 1,
+      id: 2,
       name: r'durationMs',
       type: IsarType.long,
     ),
+    r'isDeleted': PropertySchema(
+      id: 3,
+      name: r'isDeleted',
+      type: IsarType.bool,
+    ),
     r'localPath': PropertySchema(
-      id: 2,
+      id: 4,
       name: r'localPath',
       type: IsarType.string,
     ),
     r'syncStatus': PropertySchema(
-      id: 3,
+      id: 5,
       name: r'syncStatus',
       type: IsarType.byte,
       enumMap: _VoiceMemosyncStatusEnumValueMap,
     ),
     r'transcription': PropertySchema(
-      id: 4,
+      id: 6,
       name: r'transcription',
       type: IsarType.string,
     ),
     r'updatedAt': PropertySchema(
-      id: 5,
+      id: 7,
       name: r'updatedAt',
       type: IsarType.dateTime,
     ),
     r'uuid': PropertySchema(
-      id: 6,
+      id: 8,
       name: r'uuid',
       type: IsarType.string,
     )
@@ -88,6 +98,12 @@ int _voiceMemoEstimateSize(
   Map<Type, List<int>> allOffsets,
 ) {
   var bytesCount = offsets.last;
+  {
+    final value = object.audioUrl;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
   bytesCount += 3 + object.localPath.length * 3;
   {
     final value = object.transcription;
@@ -105,13 +121,15 @@ void _voiceMemoSerialize(
   List<int> offsets,
   Map<Type, List<int>> allOffsets,
 ) {
-  writer.writeDateTime(offsets[0], object.createdAt);
-  writer.writeLong(offsets[1], object.durationMs);
-  writer.writeString(offsets[2], object.localPath);
-  writer.writeByte(offsets[3], object.syncStatus.index);
-  writer.writeString(offsets[4], object.transcription);
-  writer.writeDateTime(offsets[5], object.updatedAt);
-  writer.writeString(offsets[6], object.uuid);
+  writer.writeString(offsets[0], object.audioUrl);
+  writer.writeDateTime(offsets[1], object.createdAt);
+  writer.writeLong(offsets[2], object.durationMs);
+  writer.writeBool(offsets[3], object.isDeleted);
+  writer.writeString(offsets[4], object.localPath);
+  writer.writeByte(offsets[5], object.syncStatus.index);
+  writer.writeString(offsets[6], object.transcription);
+  writer.writeDateTime(offsets[7], object.updatedAt);
+  writer.writeString(offsets[8], object.uuid);
 }
 
 VoiceMemo _voiceMemoDeserialize(
@@ -121,16 +139,18 @@ VoiceMemo _voiceMemoDeserialize(
   Map<Type, List<int>> allOffsets,
 ) {
   final object = VoiceMemo();
-  object.createdAt = reader.readDateTime(offsets[0]);
-  object.durationMs = reader.readLong(offsets[1]);
+  object.audioUrl = reader.readStringOrNull(offsets[0]);
+  object.createdAt = reader.readDateTime(offsets[1]);
+  object.durationMs = reader.readLong(offsets[2]);
   object.id = id;
-  object.localPath = reader.readString(offsets[2]);
+  object.isDeleted = reader.readBool(offsets[3]);
+  object.localPath = reader.readString(offsets[4]);
   object.syncStatus =
-      _VoiceMemosyncStatusValueEnumMap[reader.readByteOrNull(offsets[3])] ??
+      _VoiceMemosyncStatusValueEnumMap[reader.readByteOrNull(offsets[5])] ??
           SyncStatus.pending;
-  object.transcription = reader.readStringOrNull(offsets[4]);
-  object.updatedAt = reader.readDateTime(offsets[5]);
-  object.uuid = reader.readString(offsets[6]);
+  object.transcription = reader.readStringOrNull(offsets[6]);
+  object.updatedAt = reader.readDateTime(offsets[7]);
+  object.uuid = reader.readString(offsets[8]);
   return object;
 }
 
@@ -142,19 +162,23 @@ P _voiceMemoDeserializeProp<P>(
 ) {
   switch (propertyId) {
     case 0:
-      return (reader.readDateTime(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 1:
-      return (reader.readLong(offset)) as P;
+      return (reader.readDateTime(offset)) as P;
     case 2:
-      return (reader.readString(offset)) as P;
+      return (reader.readLong(offset)) as P;
     case 3:
+      return (reader.readBool(offset)) as P;
+    case 4:
+      return (reader.readString(offset)) as P;
+    case 5:
       return (_VoiceMemosyncStatusValueEnumMap[reader.readByteOrNull(offset)] ??
           SyncStatus.pending) as P;
-    case 4:
-      return (reader.readStringOrNull(offset)) as P;
-    case 5:
-      return (reader.readDateTime(offset)) as P;
     case 6:
+      return (reader.readStringOrNull(offset)) as P;
+    case 7:
+      return (reader.readDateTime(offset)) as P;
+    case 8:
       return (reader.readString(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -362,6 +386,154 @@ extension VoiceMemoQueryWhere
 
 extension VoiceMemoQueryFilter
     on QueryBuilder<VoiceMemo, VoiceMemo, QFilterCondition> {
+  QueryBuilder<VoiceMemo, VoiceMemo, QAfterFilterCondition> audioUrlIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'audioUrl',
+      ));
+    });
+  }
+
+  QueryBuilder<VoiceMemo, VoiceMemo, QAfterFilterCondition>
+      audioUrlIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'audioUrl',
+      ));
+    });
+  }
+
+  QueryBuilder<VoiceMemo, VoiceMemo, QAfterFilterCondition> audioUrlEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'audioUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<VoiceMemo, VoiceMemo, QAfterFilterCondition> audioUrlGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'audioUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<VoiceMemo, VoiceMemo, QAfterFilterCondition> audioUrlLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'audioUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<VoiceMemo, VoiceMemo, QAfterFilterCondition> audioUrlBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'audioUrl',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<VoiceMemo, VoiceMemo, QAfterFilterCondition> audioUrlStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'audioUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<VoiceMemo, VoiceMemo, QAfterFilterCondition> audioUrlEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'audioUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<VoiceMemo, VoiceMemo, QAfterFilterCondition> audioUrlContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'audioUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<VoiceMemo, VoiceMemo, QAfterFilterCondition> audioUrlMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'audioUrl',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<VoiceMemo, VoiceMemo, QAfterFilterCondition> audioUrlIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'audioUrl',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<VoiceMemo, VoiceMemo, QAfterFilterCondition>
+      audioUrlIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'audioUrl',
+        value: '',
+      ));
+    });
+  }
+
   QueryBuilder<VoiceMemo, VoiceMemo, QAfterFilterCondition> createdAtEqualTo(
       DateTime value) {
     return QueryBuilder.apply(this, (query) {
@@ -519,6 +691,16 @@ extension VoiceMemoQueryFilter
         includeLower: includeLower,
         upper: upper,
         includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<VoiceMemo, VoiceMemo, QAfterFilterCondition> isDeletedEqualTo(
+      bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'isDeleted',
+        value: value,
       ));
     });
   }
@@ -1055,6 +1237,18 @@ extension VoiceMemoQueryLinks
     on QueryBuilder<VoiceMemo, VoiceMemo, QFilterCondition> {}
 
 extension VoiceMemoQuerySortBy on QueryBuilder<VoiceMemo, VoiceMemo, QSortBy> {
+  QueryBuilder<VoiceMemo, VoiceMemo, QAfterSortBy> sortByAudioUrl() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'audioUrl', Sort.asc);
+    });
+  }
+
+  QueryBuilder<VoiceMemo, VoiceMemo, QAfterSortBy> sortByAudioUrlDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'audioUrl', Sort.desc);
+    });
+  }
+
   QueryBuilder<VoiceMemo, VoiceMemo, QAfterSortBy> sortByCreatedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'createdAt', Sort.asc);
@@ -1076,6 +1270,18 @@ extension VoiceMemoQuerySortBy on QueryBuilder<VoiceMemo, VoiceMemo, QSortBy> {
   QueryBuilder<VoiceMemo, VoiceMemo, QAfterSortBy> sortByDurationMsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'durationMs', Sort.desc);
+    });
+  }
+
+  QueryBuilder<VoiceMemo, VoiceMemo, QAfterSortBy> sortByIsDeleted() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isDeleted', Sort.asc);
+    });
+  }
+
+  QueryBuilder<VoiceMemo, VoiceMemo, QAfterSortBy> sortByIsDeletedDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isDeleted', Sort.desc);
     });
   }
 
@@ -1142,6 +1348,18 @@ extension VoiceMemoQuerySortBy on QueryBuilder<VoiceMemo, VoiceMemo, QSortBy> {
 
 extension VoiceMemoQuerySortThenBy
     on QueryBuilder<VoiceMemo, VoiceMemo, QSortThenBy> {
+  QueryBuilder<VoiceMemo, VoiceMemo, QAfterSortBy> thenByAudioUrl() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'audioUrl', Sort.asc);
+    });
+  }
+
+  QueryBuilder<VoiceMemo, VoiceMemo, QAfterSortBy> thenByAudioUrlDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'audioUrl', Sort.desc);
+    });
+  }
+
   QueryBuilder<VoiceMemo, VoiceMemo, QAfterSortBy> thenByCreatedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'createdAt', Sort.asc);
@@ -1175,6 +1393,18 @@ extension VoiceMemoQuerySortThenBy
   QueryBuilder<VoiceMemo, VoiceMemo, QAfterSortBy> thenByIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.desc);
+    });
+  }
+
+  QueryBuilder<VoiceMemo, VoiceMemo, QAfterSortBy> thenByIsDeleted() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isDeleted', Sort.asc);
+    });
+  }
+
+  QueryBuilder<VoiceMemo, VoiceMemo, QAfterSortBy> thenByIsDeletedDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isDeleted', Sort.desc);
     });
   }
 
@@ -1241,6 +1471,13 @@ extension VoiceMemoQuerySortThenBy
 
 extension VoiceMemoQueryWhereDistinct
     on QueryBuilder<VoiceMemo, VoiceMemo, QDistinct> {
+  QueryBuilder<VoiceMemo, VoiceMemo, QDistinct> distinctByAudioUrl(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'audioUrl', caseSensitive: caseSensitive);
+    });
+  }
+
   QueryBuilder<VoiceMemo, VoiceMemo, QDistinct> distinctByCreatedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'createdAt');
@@ -1250,6 +1487,12 @@ extension VoiceMemoQueryWhereDistinct
   QueryBuilder<VoiceMemo, VoiceMemo, QDistinct> distinctByDurationMs() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'durationMs');
+    });
+  }
+
+  QueryBuilder<VoiceMemo, VoiceMemo, QDistinct> distinctByIsDeleted() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'isDeleted');
     });
   }
 
@@ -1296,6 +1539,12 @@ extension VoiceMemoQueryProperty
     });
   }
 
+  QueryBuilder<VoiceMemo, String?, QQueryOperations> audioUrlProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'audioUrl');
+    });
+  }
+
   QueryBuilder<VoiceMemo, DateTime, QQueryOperations> createdAtProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'createdAt');
@@ -1305,6 +1554,12 @@ extension VoiceMemoQueryProperty
   QueryBuilder<VoiceMemo, int, QQueryOperations> durationMsProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'durationMs');
+    });
+  }
+
+  QueryBuilder<VoiceMemo, bool, QQueryOperations> isDeletedProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'isDeleted');
     });
   }
 

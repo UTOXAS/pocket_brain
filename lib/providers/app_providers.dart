@@ -3,11 +3,19 @@ import '../services/database_service.dart';
 import '../services/sync_service.dart';
 import '../services/audio_service.dart';
 import '../services/ai_service.dart';
+import '../services/api_client.dart';
+import '../services/auth_repository.dart';
 import '../models/note.dart';
 import '../models/task.dart';
 import '../models/voice_memo.dart';
 
 final databaseProvider = Provider((ref) => DatabaseService());
+
+final apiClientProvider = Provider((ref) => ApiClient());
+
+final authRepositoryProvider = Provider((ref) {
+  return AuthRepository(ref.watch(apiClientProvider));
+});
 
 final syncServiceProvider = Provider((ref) {
   final db = ref.watch(databaseProvider);
@@ -38,4 +46,9 @@ final memosProvider = FutureProvider.autoDispose<List<VoiceMemo>>((ref) async {
 final pendingCountProvider = FutureProvider.autoDispose<int>((ref) async {
   final db = ref.watch(databaseProvider);
   return db.pendingCount();
+});
+
+// ADDED: auth state
+final isLoggedInProvider = FutureProvider.autoDispose<bool>((ref) async {
+  return ref.watch(authRepositoryProvider).isLoggedIn;
 });

@@ -18,6 +18,9 @@ class Note {
   @enumerated
   late SyncStatus syncStatus;
 
+  // ADDED: soft-delete flag for local-first sync
+  bool isDeleted = false;
+
   Note();
 
   Note.create({
@@ -27,5 +30,6 @@ class Note {
     required this.createdAt,
     required this.updatedAt,
     this.syncStatus = SyncStatus.pending,
+    this.isDeleted = false,
   });
 }
